@@ -1,0 +1,92 @@
+{
+  "name": "kDrive",
+  "repo": "ghcr.io/erebus04/docker-kdrive:latest",
+  "network": "bridge",
+  "custom_ip": "",
+  "default_shell": "bash",
+  "privileged": false,
+  "extra_parameters": "--restart=unless-stopped --shm-size=512m",
+  "post_parameters": "",
+  "web_ui_url": "http://[IP]:[PORT:6901]/vnc.html?autoconnect=1&resize=remote",
+  "readme_url": "https://github.com/erebus04/docker-kdrive/blob/main/README.md",
+  "icon": "https://raw.githubusercontent.com/erebus04/mos-hub-templates/main/images/kdrive.png",
+  "category": [
+    "Productivity",
+    "Utilities"
+  ],
+  "project": "https://github.com/erebus04/docker-kdrive",
+  "support": "https://github.com/erebus04/docker-kdrive/issues",
+  "description": "Infomaniak kDrive Desktop-Client im Container, bedient über den Browser (noVNC). Gleicht einen Ordner auf dem Server in beide Richtungen mit kDrive ab. Die kDrive-App wird beim ersten Start von Infomaniak geladen, gegen deren Prüfsumme geprüft und bei jedem Container-Start aktualisiert. Erster Start: Web-UI öffnen, VNC-Passwort eingeben, im kDrive-Fenster anmelden und als lokalen Ordner /kdrive wählen. Ein Rechtsklick auf den Hintergrund öffnet ein Menü mit kDrive-Fenster, Einstellungen, Firefox und Terminal. Die Oberfläche ist nur durch das VNC-Passwort geschützt und nicht verschlüsselt: den Port nicht ins Internet freigeben.",
+  "paths": [
+    {
+      "name": "Appdata",
+      "mode": "rw",
+      "host": "/mnt/cache/appdata/kdrive",
+      "container": "/config",
+      "description": "kDrive-App, Konfiguration, Abgleich-Datenbanken und der Schlüsselbund mit der Anmeldung. Wer diesen Ordner lesen kann, kommt an die Anmeldung."
+    },
+    {
+      "name": "Sync-Ordner",
+      "mode": "rw",
+      "host": "/mnt/cache/kDrive",
+      "container": "/kdrive",
+      "description": "Der Ordner, der mit kDrive abgeglichen wird. An die eigene Freigabe anpassen. Er muss für PUID beschreibbar sein."
+    }
+  ],
+  "ports": [
+    {
+      "name": "Web-UI (noVNC)",
+      "protocol": "tcp",
+      "host": "6901",
+      "container": "6901",
+      "description": "Oberfläche des kDrive-Clients im Browser."
+    }
+  ],
+  "variables": [
+    {
+      "name": "VNC-Passwort",
+      "key": "VNC_PASSWORD",
+      "value": "",
+      "mask": true,
+      "description": "Passwort der Oberfläche. VNC wertet nur die ersten 8 Zeichen aus. Bleibt das Feld leer, erzeugt der Container einmalig eines; es steht im Container-Protokoll und in /config/.vnc/passwort.txt."
+    },
+    {
+      "name": "PUID",
+      "key": "PUID",
+      "value": "500",
+      "mask": false,
+      "description": "Benutzer, unter dem kDrive läuft und Dateien schreibt."
+    },
+    {
+      "name": "PGID",
+      "key": "PGID",
+      "value": "500",
+      "mask": false,
+      "description": "Gruppe, unter der kDrive läuft und Dateien schreibt."
+    },
+    {
+      "name": "Auflösung",
+      "key": "VNC_RESOLUTION",
+      "value": "1280x800",
+      "mask": false,
+      "description": "Größe der Oberfläche beim Start, Breite x Höhe."
+    },
+    {
+      "name": "Automatische Aktualisierung",
+      "key": "KDRIVE_AUTO_UPDATE",
+      "value": "1",
+      "mask": false,
+      "description": "1: bei jedem Start des Containers nach einer neueren kDrive-Version sehen. 0: die vorhandene behalten."
+    },
+    {
+      "name": "Feste kDrive-Version",
+      "key": "KDRIVE_URL",
+      "value": "",
+      "mask": false,
+      "description": "Nur ausfüllen, um eine bestimmte Version festzulegen: Adresse einer AppImage auf download.storage.infomaniak.com. Leer heißt: die Version, die Infomaniak als aktuell meldet."
+    }
+  ],
+  "devices": [],
+  "labels": [],
+  "gpus": []
+}
