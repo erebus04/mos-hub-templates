@@ -110,8 +110,12 @@ services:
       PAPERLESS_AI_LLM_EMBEDDING_BACKEND: ollama
       PAPERLESS_AI_LLM_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL}
 
+  # Gotenberg und Tika müssen zur Paperless-Version passen: Paperless 3.6 braucht
+  # Gotenberg 8 und Tika 3. Der Entwicklungsstand von Paperless verlangt schon
+  # Gotenberg 9 und Tika 4; sobald das in einer Version erscheint, beide Zeilen
+  # zusammen mit Paperless anheben.
   gotenberg:
-    image: docker.io/gotenberg/gotenberg:9.16
+    image: docker.io/gotenberg/gotenberg:8.38
     restart: unless-stopped
     networks:
       - document-processing
@@ -122,7 +126,7 @@ services:
       - "--chromium-allow-list=^file:///tmp/.*"
 
   tika:
-    image: docker.io/apache/tika:4.3.0
+    image: docker.io/apache/tika:3.3.1.0
     restart: unless-stopped
     networks:
       - document-processing
