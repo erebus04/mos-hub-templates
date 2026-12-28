@@ -1,6 +1,7 @@
 # Paperless-ngx 3 mit eingebauter KI über ein vorhandenes Ollama.
 # Aufbau nach der offiziellen Vorlage docker-compose.postgres-tika.yml des Projekts.
-# Alle Daten liegen unter ${PAPERLESS_DIR}; die Werte dazu stehen in der Datei .env.
+# Dokumente und Arbeitsdaten liegen unter ${PAPERLESS_DIR}, Datenbank und Warteschlange
+# unter ${PAPERLESS_DB_DIR}; die Werte dazu stehen in der Datei .env.
 
 services:
   # Legt einmalig den geheimen Schlüssel an, den Paperless zwingend verlangt.
@@ -27,7 +28,7 @@ services:
     networks:
       - backend
     volumes:
-      - ${PAPERLESS_DIR}/broker:/data
+      - ${PAPERLESS_DB_DIR}/broker:/data
 
   db:
     image: docker.io/library/postgres:18
@@ -35,7 +36,7 @@ services:
     networks:
       - backend
     volumes:
-      - ${PAPERLESS_DIR}/db:/var/lib/postgresql
+      - ${PAPERLESS_DB_DIR}/db:/var/lib/postgresql
     environment:
       POSTGRES_DB: paperless
       POSTGRES_USER: paperless
