@@ -87,6 +87,10 @@ services:
       PAPERLESS_FILENAME_FORMAT: "{{ created_year }}/{{ correspondent }}/{{ created_year }}-{{ created_month }}-{{ created_day }} {{ title }}"
       PAPERLESS_FILENAME_FORMAT_REMOVE_NONE: "true"
 
+      # Exakt gleiche Dateien nicht ein zweites Mal aufnehmen: Die Datei wird im
+      # Eingangsordner gelöscht, die Aufgabe meldet "Document already exists".
+      PAPERLESS_CONSUMER_DELETE_DUPLICATES: "true"
+
       PAPERLESS_REDIS: redis://broker:6379
       PAPERLESS_DBENGINE: postgresql
       PAPERLESS_DBHOST: db
