@@ -1,0 +1,123 @@
+# Paperless-ngx 3 mit eingebauter KI über ein vorhandenes Ollama.
+# Aufbau nach der offiziellen Vorlage docker-compose.postgres-tika.yml des Projekts.
+# Alle Daten liegen unter ${PAPERLESS_DIR}; die Werte dazu stehen in der Datei .env.
+
+services:
+  # Legt einmalig den geheimen Schlüssel an, den Paperless zwingend verlangt.
+  # Der Dienst läuft nur kurz und beendet sich dann; das ist kein Fehler.
+  secret-init:
+    image: docker.io/library/busybox:stable
+    restart: "no"
+    network_mode: none
+    volumes:
+      - ${PAPERLESS_DIR}/data:/data
+    command:
+      - sh
+      - -c
+      - |
+        if [ ! -s /data/secret_key ]; then
+          head -c 64 /dev/urandom | base64 | tr -d '\n=+/' > /data/secret_key
+        fi
+        chmod 600 /data/secret_key
+        chown ${PAPERLESS_UID}:${PAPERLESS_GID} /data /data/secret_key
+
+  broker:
+    image: docker.io/valkey/valkey:9-alpine
+    restart: unless-stopped
+    networks:
+      - backend
+    volumes:
+      - ${PAPERLESS_DIR}/broker:/data
+
+  db:
+    image: docker.io/library/postgres:18
+    restart: unless-stopped
+    networks:
+      - backend
+    volumes:
+      - ${PAPERLESS_DIR}/db:/var/lib/postgresql
+    environment:
+      POSTGRES_DB: paperless
+      POSTGRES_USER: paperless
+      # Die Datenbank ist nur im internen Netz dieses Stacks erreichbar.
+      POSTGRES_PASSWORD: paperless
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paperless -d paperless"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  webserver:
+    image: ghcr.io/paperless-ngx/paperless-ngx:latest
+    restart: unless-stopped
+    networks:
+      - backend
+      - document-processing
+    depends_on:
+      secret-init:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+      broker:
+        condition: service_started
+      gotenberg:
+        condition: service_started
+      tika:
+        condition: service_started
+    ports:
+      - "${PAPERLESS_PORT}:8000"
+    # Damit der Container das Ollama auf dem Server unter host.docker.internal erreicht.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ${PAPERLESS_DIR}/data:/usr/src/paperless/data
+      - ${PAPERLESS_DIR}/media:/usr/src/paperless/media
+      - ${PAPERLESS_DIR}/export:/usr/src/paperless/export
+      - ${PAPERLESS_DIR}/consumption:/usr/src/paperless/consume
+    environment:
+      USERMAP_UID: ${PAPERLESS_UID}
+      USERMAP_GID: ${PAPERLESS_GID}
+      PAPERLESS_SECRET_KEY_FILE: /usr/src/paperless/data/secret_key
+      PAPERLESS_TIME_ZONE: ${TZ}
+      PAPERLESS_OCR_LANGUAGE: deu+eng
+
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBENGINE: postgresql
+      PAPERLESS_DBHOST: db
+
+      PAPERLESS_TIKA_ENABLED: 1
+      PAPERLESS_TIKA_GOTENBERG_ENDPOINT: http://gotenberg:3000
+      PAPERLESS_TIKA_ENDPOINT: http://tika:9998
+
+      # Eingebaute KI: Vorschläge, Dokument-Chat und Index für ähnliche Dokumente.
+      PAPERLESS_AI_ENABLED: "true"
+      PAPERLESS_AI_LLM_BACKEND: ollama
+      PAPERLESS_AI_LLM_ENDPOINT: ${OLLAMA_URL}
+      PAPERLESS_AI_LLM_MODEL: ${OLLAMA_LLM_MODEL}
+      PAPERLESS_AI_LLM_OUTPUT_LANGUAGE: de
+      # Das erste Laden des Modells in die Grafikkarte dauert; deshalb mehr als die 120 s ab Werk.
+      PAPERLESS_AI_LLM_REQUEST_TIMEOUT: 300
+      PAPERLESS_AI_LLM_EMBEDDING_BACKEND: ollama
+      PAPERLESS_AI_LLM_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL}
+
+  gotenberg:
+    image: docker.io/gotenberg/gotenberg:9.16
+    restart: unless-stopped
+    networks:
+      - document-processing
+    # Wie in der offiziellen Vorlage: kein JavaScript, nur Dateien aus /tmp.
+    command:
+      - "gotenberg"
+      - "--chromium-disable-javascript=true"
+      - "--chromium-allow-list=^file:///tmp/.*"
+
+  tika:
+    image: docker.io/apache/tika:4.3.0
+    restart: unless-stopped
+    networks:
+      - document-processing
+
+networks:
+  backend:
+  document-processing:
+    internal: true
