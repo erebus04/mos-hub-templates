@@ -82,6 +82,11 @@ services:
       PAPERLESS_TIME_ZONE: ${TZ}
       PAPERLESS_OCR_LANGUAGE: deu+eng
 
+      # Ablage im Ordner media: Jahr/Korrespondent/Datum Titel. Ohne Korrespondent
+      # entfällt der Ordner, statt "none" zu heißen.
+      PAPERLESS_FILENAME_FORMAT: "{{ created_year }}/{{ correspondent }}/{{ created_year }}-{{ created_month }}-{{ created_day }} {{ title }}"
+      PAPERLESS_FILENAME_FORMAT_REMOVE_NONE: "true"
+
       PAPERLESS_REDIS: redis://broker:6379
       PAPERLESS_DBENGINE: postgresql
       PAPERLESS_DBHOST: db
