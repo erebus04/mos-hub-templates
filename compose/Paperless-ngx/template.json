@@ -2,7 +2,7 @@
   "name": "Paperless-ngx",
   "description": "Paperless-ngx 3 mit eingebauter KI über ein vorhandenes Ollama: Vorschläge für Titel, Tags, Korrespondent und Dokumenttyp, Dokument-Chat und Index für ähnliche Dokumente. Mit PostgreSQL, Valkey, Tika und Gotenberg. Vor dem ersten Start in Ollama die Modelle gemma4:12b und bge-m3 laden. Der Dienst secret-init legt einmalig den geheimen Schlüssel an und beendet sich danach; das ist kein Fehler.",
   "icon": "https://raw.githubusercontent.com/erebus04/mos-hub-templates/main/images/paperless-ngx.png",
-  "webui": "http://{IP}:8000",
+  "webui": "http://[ADDRESS]:[PORT:8000]",
   "category": ["Productivity"],
   "readme_url": "https://docs.paperless-ngx.com/"
 }
