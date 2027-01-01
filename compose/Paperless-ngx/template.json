@@ -1,6 +1,6 @@
 {
   "name": "Paperless-ngx",
-  "description": "Paperless-ngx 3 mit eingebauter KI über ein vorhandenes Ollama: Vorschläge für Titel, Tags, Korrespondent und Dokumenttyp, Dokument-Chat und Index für ähnliche Dokumente. Mit PostgreSQL, Valkey, Tika und Gotenberg. Vor dem ersten Start in Ollama die Modelle gemma4:12b und bge-m3 laden. Der Dienst secret-init legt einmalig den geheimen Schlüssel an und beendet sich danach; das ist kein Fehler.",
+  "description": "Paperless-ngx 3 mit eingebauter KI über ein vorhandenes Ollama: Vorschläge für Titel, Tags, Korrespondent und Dokumenttyp, Dokument-Chat und Index für ähnliche Dokumente. Mit PostgreSQL, Valkey, Tika und Gotenberg. Vor dem ersten Start in Ollama die Modelle gemma4:12b und bge-m3 laden. Der Dienst secret-init legt einmalig den geheimen Schlüssel an und beendet sich danach; MOS zeigt den Stack deshalb als gestoppt an. Nach dem ersten erfolgreichen Start kann er raus: in der Compose-Datei den Block secret-init löschen und beim Dienst webserver unter depends_on die beiden Zeilen zu secret-init, dann den Stack neu anwenden.",
   "icon": "https://raw.githubusercontent.com/erebus04/mos-hub-templates/main/images/paperless-ngx.png",
   "webui": "http://[ADDRESS]:[PORT:8000]",
   "category": ["Productivity"],

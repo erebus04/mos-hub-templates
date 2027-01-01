@@ -6,6 +6,12 @@
 services:
   # Legt einmalig den geheimen Schlüssel an, den Paperless zwingend verlangt.
   # Der Dienst läuft nur kurz und beendet sich dann; das ist kein Fehler.
+  # MOS zeigt den Stack deshalb als gestoppt an. Nach dem ersten erfolgreichen Start
+  # kann der Dienst gelöscht werden: diesen Block von "secret-init:" bis vor "broker:"
+  # entfernen und unten beim Dienst webserver unter depends_on die beiden Zeilen
+  #   secret-init:
+  #     condition: service_completed_successfully
+  # Danach den Stack neu anwenden. Der Schlüssel bleibt unter data/secret_key liegen.
   secret-init:
     image: docker.io/library/busybox:stable
     restart: "no"
